@@ -7,6 +7,7 @@ import 'package:open_ring/app/router/app_routes.dart';
 import 'package:open_ring/app/shell/app_navigation_bar.dart';
 import 'package:open_ring/features/today/application/today_providers.dart';
 import 'package:open_ring/features/workout/domain/location_access.dart';
+import 'package:open_ring/features/workout/domain/manual_workout.dart';
 import 'package:open_ring/features/workout/domain/workout_history.dart';
 import 'package:open_ring/features/workout/domain/workout_session.dart';
 import 'package:open_ring/features/workout/domain/workout_store.dart';
@@ -44,6 +45,10 @@ final class _UnreadableHistory implements WorkoutStore, WorkoutHistoryReader {
     required DateTime to,
     required Set<WorkoutType> types,
   }) async => const [];
+
+  @override
+  Future<int> saveManual(ManualWorkoutDraft draft, {double? weightKg}) =>
+      throw UnimplementedError();
 
   @override
   Future<int> save(FinishedWorkout workout, {required DateTime at}) async => 1;

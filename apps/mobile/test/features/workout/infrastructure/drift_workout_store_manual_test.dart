@@ -60,10 +60,7 @@ void main() {
       expect(row.activityType, 'running');
       expect(row.deviceId, isNull);
       expect(row.startUtcMs, start.utcMs);
-      expect(
-        row.endUtcMs,
-        start.add(const Duration(minutes: 45)).utcMs,
-      );
+      expect(row.endUtcMs, start.add(const Duration(minutes: 45)).utcMs);
       expect(row.elapsedMs, const Duration(minutes: 45).inMilliseconds);
       expect(row.distanceMeters, 5000);
       expect(row.averageHeartRate, isNull);
@@ -118,9 +115,8 @@ void main() {
     test('a recorded workout stays recorded with no note', () async {
       final db = memoryDatabase();
 
-      await DriftWorkoutStore(
-        db,
-      ).save(recordedAt(workoutStart), at: workoutStart);
+      await DriftWorkoutStore(db)
+          .save(recordedAt(workoutStart), at: workoutStart);
 
       final row = await db.select(db.workouts).getSingle();
       expect(row.source, 'recorded');
@@ -147,10 +143,8 @@ void main() {
     test('the MET follows the chosen type', () async {
       final db = memoryDatabase();
 
-      await DriftWorkoutStore(db).saveManual(
-        draft(type: WorkoutType.yoga),
-        weightKg: 60,
-      );
+      await DriftWorkoutStore(db)
+          .saveManual(draft(type: WorkoutType.yoga), weightKg: 60);
 
       final row = await db.select(db.workouts).getSingle();
       expect(row.activeKilocalories, closeTo(1.5 * 60 * 0.75, 1e-9));
@@ -169,9 +163,8 @@ void main() {
   group('criterion 5: a manual distance is not GPS', () {
     test('the saved workout has a distance and gps false', () async {
       final db = memoryDatabase();
-      final id = await DriftWorkoutStore(
-        db,
-      ).saveManual(draft(distanceMeters: 5000));
+      final id = await DriftWorkoutStore(db)
+          .saveManual(draft(distanceMeters: 5000));
 
       final saved = await DriftWorkoutHistoryReader(db).byId(id);
 
@@ -205,9 +198,8 @@ void main() {
 
     test('a recorded workout is never marked manual', () async {
       final db = memoryDatabase();
-      await DriftWorkoutStore(
-        db,
-      ).save(recordedAt(workoutStart), at: workoutStart);
+      await DriftWorkoutStore(db)
+          .save(recordedAt(workoutStart), at: workoutStart);
 
       final items = await DriftWorkoutHistoryReader(db).recent(limit: 10);
 
@@ -228,28 +220,30 @@ void main() {
       expect(ids, ['phone:${at.utcMs}', 'manual:${at.utcMs}']);
     });
 
-    test('the manual health entry id differs from a phone workout id', () async {
-      final db = memoryDatabase();
-      final at = DateTime.utc(2026, 11, 28, 6, 30);
-      await DriftWorkoutStore(db).saveManual(draft(at: at));
-      final entry = (await HealthOutboxDao(db).due(at)).single;
+    test(
+      'the manual health entry id differs from a phone workout id',
+      () async {
+        final db = memoryDatabase();
+        final at = DateTime.utc(2026, 11, 28, 6, 30);
+        await DriftWorkoutStore(db).saveManual(draft(at: at));
+        final entry = (await HealthOutboxDao(db).due(at)).single;
 
-      final batches = await DriftHealthRecordSource(
-        db,
-      ).batches(entry, batchSize: 200);
+        final batches = await DriftHealthRecordSource(db)
+            .batches(entry, batchSize: 200);
 
-      final written = batches.single.entries.single as health.WorkoutEntry;
-      expect(
-        written.id,
-        isNot(
-          health.HealthRecordId.of(
-            health.HealthRecordId.phone,
-            health.HealthEntryType.workout,
-            at,
+        final written = batches.single.entries.single as health.WorkoutEntry;
+        expect(
+          written.id,
+          isNot(
+            health.HealthRecordId.of(
+              health.HealthRecordId.phone,
+              health.HealthEntryType.workout,
+              at,
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
 
     test('deleting while the outbox row is pending writes nothing', () async {
       final db = memoryDatabase();
@@ -257,7 +251,8 @@ void main() {
       final id = await store.saveManual(draft());
 
       final removed = await store.delete(id);
-      final due = await HealthOutboxDao(db).due(start.add(const Duration(days: 1)));
+      final due = await HealthOutboxDao(db)
+          .due(start.add(const Duration(days: 1)));
       final batches = <health.HealthEntry>[];
       for (final entry in due) {
         for (final batch in await DriftHealthRecordSource(
@@ -277,9 +272,8 @@ void main() {
       await DriftWorkoutStore(db).saveManual(draft(), weightKg: 70);
       final entry = (await HealthOutboxDao(db).due(start)).single;
 
-      final batches = await DriftHealthRecordSource(
-        db,
-      ).batches(entry, batchSize: 200);
+      final batches = await DriftHealthRecordSource(db)
+          .batches(entry, batchSize: 200);
 
       final written = batches.single.entries.single as health.WorkoutEntry;
       expect(written.manualEntry, isTrue);
@@ -289,14 +283,12 @@ void main() {
 
     test('a recorded health entry carries manualEntry false', () async {
       final db = memoryDatabase();
-      await DriftWorkoutStore(
-        db,
-      ).save(recordedAt(workoutStart), at: workoutStart);
+      await DriftWorkoutStore(db)
+          .save(recordedAt(workoutStart), at: workoutStart);
       final entry = (await HealthOutboxDao(db).due(workoutStart)).single;
 
-      final batches = await DriftHealthRecordSource(
-        db,
-      ).batches(entry, batchSize: 200);
+      final batches = await DriftHealthRecordSource(db)
+          .batches(entry, batchSize: 200);
 
       final written = batches.single.entries.single as health.WorkoutEntry;
       expect(written.manualEntry, isFalse);

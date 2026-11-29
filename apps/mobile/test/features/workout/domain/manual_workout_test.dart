@@ -32,17 +32,13 @@ void main() {
     });
 
     test('a valid draft with distance and note returns no error', () {
-      expect(
-        validate(draft(distanceMeters: 5000, note: 'Easy lap')),
-        isEmpty,
-      );
+      expect(validate(draft(distanceMeters: 5000, note: 'Easy lap')), isEmpty);
     });
 
     test('a duration under one minute is tooShort', () {
-      expect(
-        validate(draft(duration: const Duration(seconds: 59))),
-        [ManualWorkoutError.tooShort],
-      );
+      expect(validate(draft(duration: const Duration(seconds: 59))), [
+        ManualWorkoutError.tooShort,
+      ]);
     });
 
     test('a zero duration is tooShort', () {

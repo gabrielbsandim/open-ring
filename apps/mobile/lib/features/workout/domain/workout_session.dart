@@ -93,6 +93,7 @@ final class FinishedWorkout {
     this.activeKilocalories,
     this.averageHeartRate,
     this.maxHeartRate,
+    this.manual = false,
   }) : heartRate = List.unmodifiable(heartRate),
        pauses = List.unmodifiable(pauses);
 
@@ -108,7 +109,10 @@ final class FinishedWorkout {
   final WorkoutRoute route;
   final List<WorkoutPause> pauses;
 
-  bool get gps => distanceMeters != null;
+  final bool manual;
+
+  // A typed distance has no route behind it, so only a recorded one is GPS.
+  bool get gps => !manual && distanceMeters != null;
 }
 
 final class _Tracked {

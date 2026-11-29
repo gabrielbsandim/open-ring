@@ -3,6 +3,7 @@ import 'package:open_ring/core/database/app_database.dart';
 import 'package:open_ring/core/database/tables/workout_tables.dart';
 import 'package:open_ring/core/records/epoch.dart';
 import 'package:open_ring/core/records/health_record_kind.dart';
+import 'package:open_ring/features/workout/domain/manual_workout.dart';
 import 'package:open_ring/features/workout/domain/workout_session.dart';
 
 part 'workouts_dao.g.dart';
@@ -56,6 +57,26 @@ class WorkoutsDao extends DatabaseAccessor<AppDatabase>
       workout,
     );
   });
+
+  Future<int> insertManual(
+    ManualWorkoutDraft draft, {
+    double? activeKilocalories,
+    String? deviceId,
+  }) => into(workouts).insert(
+    WorkoutsCompanion.insert(
+      clientId: 'manual:${draft.start.utcMs}',
+      activityType: draft.type.activityType,
+      deviceId: Value(deviceId),
+      startUtcMs: draft.start.utcMs,
+      endUtcMs: Value(draft.end.utcMs),
+      offsetMinutes: draft.start.offsetMinutes,
+      distanceMeters: Value(draft.distanceMeters),
+      activeKilocalories: Value(activeKilocalories),
+      elapsedMs: Value(draft.duration.inMilliseconds),
+      source: const Value(workoutSourceManual),
+      note: Value(draft.note),
+    ),
+  );
 
   Future<void> deleteOpen(DateTime? start) async {
     if (start == null) return;

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:open_ring/core/clock/clock.dart';
 import 'package:open_ring/features/settings/domain/unit_system.dart';
 import 'package:open_ring/features/workout/domain/manual_workout.dart';
 import 'package:open_ring/features/workout/domain/workout_history.dart';
@@ -92,10 +91,9 @@ Future<void> _pump(
   await pumpWorkout(
     tester,
     const _Host(),
-    WorkoutRig(store: store, units: units),
+    WorkoutRig(store: store, units: units, now: _now),
     c: c,
     size: tallPhone,
-    overrides: [clockProvider.overrideWithValue(() => _now)],
   );
   await tester.tap(find.byKey(_open));
   await tester.pumpAndSettle();

@@ -1,4 +1,5 @@
 import 'package:open_ring/core/database/app_database.dart';
+import 'package:open_ring/core/database/tables/workout_tables.dart';
 import 'package:open_ring/core/records/epoch.dart';
 import 'package:open_ring/features/health_sync/domain/health_entries.dart';
 import 'package:open_ring/features/health_sync/domain/heart_rate_series.dart';
@@ -102,7 +103,10 @@ WorkoutEntry? workoutEntry(
 ) {
   final endUtcMs = workout.endUtcMs;
   if (endUtcMs == null || endUtcMs <= workout.startUtcMs) return null;
-  final device = workout.deviceId ?? HealthRecordId.phone;
+  final manual = workout.source == workoutSourceManual;
+  final device = manual
+      ? HealthRecordId.manual
+      : workout.deviceId ?? HealthRecordId.phone;
   bool inside(int atUtcMs) =>
       atUtcMs >= workout.startUtcMs && atUtcMs <= endUtcMs;
   final start = fromUtcMs(workout.startUtcMs);
@@ -143,6 +147,7 @@ WorkoutEntry? workoutEntry(
             accuracyMeters: point.accuracyMeters,
           ),
     ],
+    manualEntry: manual,
   );
 }
 

@@ -3,7 +3,6 @@ import 'package:health/health.dart';
 import 'package:open_ring/core/database/app_database.dart';
 import 'package:open_ring/core/records/health_record_kind.dart';
 import 'package:open_ring/features/health_sync/domain/health_entries.dart';
-import 'package:open_ring/features/health_sync/domain/health_writer.dart';
 import 'package:open_ring/features/health_sync/infrastructure/drift_health_record_source.dart';
 import 'package:open_ring/features/health_sync/infrastructure/health_outbox_dao.dart';
 import 'package:open_ring/features/health_sync/infrastructure/health_plugin_gateway.dart';
@@ -12,7 +11,6 @@ import 'package:open_ring/features/workout/domain/manual_workout.dart';
 import 'package:open_ring/features/workout/domain/workout_session.dart';
 import 'package:open_ring/features/workout/domain/workout_type.dart';
 import 'package:open_ring/features/workout/infrastructure/drift_workout_store.dart';
-import 'package:ring_driver/ring_driver.dart';
 
 import '../../../helpers/database.dart';
 import '../../../helpers/workout_fakes.dart';
@@ -130,35 +128,49 @@ HealthWriteBatch _batch(WorkoutEntry entry) => HealthWriteBatch(
   entries: [entry],
 );
 
-Future<void> _writeWorkout(HealthPluginGateway gateway, {bool manual = false}) =>
-    gateway.writeWorkout(
-      type: HealthWorkoutActivityType.RUNNING,
-      start: from,
-      end: to,
-      kilocalories: 300,
-      meters: 5000,
-      manualEntry: manual,
-    );
+Future<void> _writeWorkout(
+  HealthPluginGateway gateway, {
+  bool manual = false,
+}) => gateway.writeWorkout(
+  type: HealthWorkoutActivityType.RUNNING,
+  start: from,
+  end: to,
+  kilocalories: 300,
+  meters: 5000,
+  manualEntry: manual,
+);
 
 void main() {
   group('criterion 6: the plugin gateway picks the recording method', () {
-    test('Health Connect manualEntry true sends MANUAL_ENTRY (active)', () async {
-      final health = _FakeHealth();
-      final gateway = HealthPluginGateway(health, HealthPlatform.healthConnect);
+    test(
+      'Health Connect manualEntry true sends MANUAL_ENTRY (active)',
+      () async {
+        final health = _FakeHealth();
+        final gateway = HealthPluginGateway(
+          health,
+          HealthPlatform.healthConnect,
+        );
 
-      await _writeWorkout(gateway, manual: true);
+        await _writeWorkout(gateway, manual: true);
 
-      expect(health.workoutMethods, [RecordingMethod.active]);
-    });
+        expect(health.workoutMethods, [RecordingMethod.active]);
+      },
+    );
 
-    test('Health Connect manualEntry false keeps the recorded method', () async {
-      final health = _FakeHealth();
-      final gateway = HealthPluginGateway(health, HealthPlatform.healthConnect);
+    test(
+      'Health Connect manualEntry false keeps the recorded method',
+      () async {
+        final health = _FakeHealth();
+        final gateway = HealthPluginGateway(
+          health,
+          HealthPlatform.healthConnect,
+        );
 
-      await _writeWorkout(gateway, manual: false);
+        await _writeWorkout(gateway);
 
-      expect(health.workoutMethods, [RecordingMethod.manual]);
-    });
+        expect(health.workoutMethods, [RecordingMethod.manual]);
+      },
+    );
 
     test('the default is not a manual entry', () async {
       final health = _FakeHealth();
@@ -240,11 +252,11 @@ void main() {
 }
 
 Future<void> _drain(AppDatabase db, _Gateway gateway, DateTime at) async {
-  final entries = await HealthOutboxDao(db).due(at.add(const Duration(days: 1)));
+  final entries = await HealthOutboxDao(db)
+      .due(at.add(const Duration(days: 1)));
   for (final entry in entries) {
-    final batches = await DriftHealthRecordSource(
-      db,
-    ).batches(entry, batchSize: 200);
+    final batches = await DriftHealthRecordSource(db)
+        .batches(entry, batchSize: 200);
     for (final batch in batches) {
       await _writer(gateway).replace(batch);
     }

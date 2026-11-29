@@ -157,6 +157,7 @@ void main() {
       id: 1,
       clientId: 'w1',
       activityType: 'running',
+      source: 'recorded',
       startUtcMs: ms,
       endUtcMs: endUtcMs,
       offsetMinutes: 60,

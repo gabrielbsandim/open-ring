@@ -1,4 +1,5 @@
 import 'package:open_ring/core/database/app_database.dart';
+import 'package:open_ring/core/database/tables/workout_tables.dart';
 import 'package:open_ring/core/records/epoch.dart';
 import 'package:open_ring/core/records/health_record_kind.dart';
 import 'package:open_ring/features/workout/domain/workout_analysis.dart';
@@ -48,6 +49,7 @@ final class DriftWorkoutHistoryReader implements WorkoutHistoryReader {
             activeKilocalories: row.activeKilocalories,
             health: healthStatusOf(statuses[row.startUtcMs]),
             rating: storedRatingOf(row.effortRating),
+            manual: row.source == workoutSourceManual,
           ),
     ];
   }
@@ -85,6 +87,7 @@ final class DriftWorkoutHistoryReader implements WorkoutHistoryReader {
         activeKilocalories: row.activeKilocalories,
         averageHeartRate: row.averageHeartRate,
         maxHeartRate: row.maxHeartRate,
+        manual: row.source == workoutSourceManual,
         heartRate: [
           for (final sample in heartRate)
             (at: fromUtcMs(sample.atUtcMs), bpm: sample.bpm),

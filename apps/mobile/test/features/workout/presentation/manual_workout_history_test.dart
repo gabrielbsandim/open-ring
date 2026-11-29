@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:open_ring/core/clock/clock.dart';
-import 'package:open_ring/features/workout/application/workout_history_providers.dart';
+import 'package:open_ring/features/workout/domain/manual_workout.dart';
 import 'package:open_ring/features/workout/domain/workout_history.dart';
 import 'package:open_ring/features/workout/domain/workout_type.dart';
-import 'package:open_ring/features/workout/infrastructure/drift_workout_store.dart';
 import 'package:open_ring/features/workout/infrastructure/drift_workout_history_reader.dart';
-import 'package:open_ring/features/workout/domain/manual_workout.dart';
+import 'package:open_ring/features/workout/infrastructure/drift_workout_store.dart';
 import 'package:open_ring/features/workout/presentation/recent_workouts_card.dart';
 import 'package:open_ring/features/workout/presentation/workout_summary_screen.dart';
 
@@ -60,13 +58,9 @@ Future<void> _pumpCard(
 ) => pumpWorkout(
   tester,
   const Scaffold(body: SingleChildScrollView(child: RecentWorkoutsCard())),
-  WorkoutRig(),
+  WorkoutRig(now: _now, history: _Reader(items)),
   c: c,
   size: tallPhone,
-  overrides: [
-    clockProvider.overrideWithValue(() => _now),
-    workoutHistoryReaderProvider.overrideWithValue(_Reader(items)),
-  ],
 );
 
 void main() {
@@ -112,14 +106,9 @@ void main() {
 
       await pumpWorkout(
         tester,
-        WorkoutSummaryScreen(workoutId: id!),
-        WorkoutRig(),
+        WorkoutSummaryScreen(workoutId: id),
+        WorkoutRig(history: DriftWorkoutHistoryReader(db)),
         size: tallPhone,
-        overrides: [
-          workoutHistoryReaderProvider.overrideWithValue(
-            DriftWorkoutHistoryReader(db),
-          ),
-        ],
       );
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 50)),

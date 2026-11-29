@@ -13,6 +13,7 @@ import 'package:open_ring/features/workout/application/workout_history_providers
 import 'package:open_ring/features/workout/domain/live_heart_rate_source.dart';
 import 'package:open_ring/features/workout/domain/location_access.dart';
 import 'package:open_ring/features/workout/domain/location_source.dart';
+import 'package:open_ring/features/workout/domain/manual_workout.dart';
 import 'package:open_ring/features/workout/domain/workout_history.dart';
 import 'package:open_ring/features/workout/domain/workout_session.dart';
 import 'package:open_ring/features/workout/domain/workout_store.dart';
@@ -57,6 +58,10 @@ final class _FailingHistory implements WorkoutStore, WorkoutHistoryReader {
     required DateTime to,
     required Set<WorkoutType> types,
   }) async => throw _readFailure;
+
+  @override
+  Future<int> saveManual(ManualWorkoutDraft draft, {double? weightKg}) =>
+      throw UnimplementedError();
 
   @override
   Future<int> save(FinishedWorkout workout, {required DateTime at}) async =>

@@ -79,8 +79,9 @@ void main() {
   test('criterion 1: every other column of an existing row is kept', () async {
     final db = await _openFromV21();
 
-    final row = await (db.select(db.workouts)..where((w) => w.id.equals(1)))
-        .getSingle();
+    final row = await (db.select(
+      db.workouts,
+    )..where((w) => w.id.equals(1))).getSingle();
 
     expect(row.clientId, 'phone:1762758000000');
     expect(row.activityType, 'running');
@@ -108,22 +109,24 @@ void main() {
     expect(version.read<int>('user_version'), 22);
   });
 
-  test('criterion 1: a row inserted after the upgrade defaults to recorded',
-      () async {
-    final db = await _openFromV21();
+  test(
+    'criterion 1: a row inserted after the upgrade defaults to recorded',
+    () async {
+      final db = await _openFromV21();
 
-    await db.customStatement(
-      'INSERT INTO workouts (client_id, activity_type, start_utc_ms, '
-      'offset_minutes) VALUES (?, ?, ?, ?)',
-      ['phone:1', 'running', 1, 0],
-    );
+      await db.customStatement(
+        'INSERT INTO workouts (client_id, activity_type, start_utc_ms, '
+        'offset_minutes) VALUES (?, ?, ?, ?)',
+        ['phone:1', 'running', 1, 0],
+      );
 
-    final row = await db
-        .customSelect(
-          'SELECT source FROM workouts WHERE client_id = ?',
-          variables: [Variable<String>('phone:1')],
-        )
-        .getSingle();
-    expect(row.read<String>('source'), 'recorded');
-  });
+      final row = await db
+          .customSelect(
+            'SELECT source FROM workouts WHERE client_id = ?',
+            variables: [const Variable<String>('phone:1')],
+          )
+          .getSingle();
+      expect(row.read<String>('source'), 'recorded');
+    },
+  );
 }

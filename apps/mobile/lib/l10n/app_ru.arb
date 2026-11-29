@@ -3344,5 +3344,22 @@
   "backupRestoreFailed": "Не удалось восстановить копию. Ваши данные не изменились.",
   "backupProblemNotBackup": "Этот файл не является резервной копией OpenRing. Ваши данные не изменились.",
   "backupProblemNewer": "Эта копия создана в более новой версии OpenRing. Обновите приложение и попробуйте ещё раз.",
-  "backupProblemCorrupt": "Файл резервной копии повреждён. Ваши данные не изменились."
+  "backupProblemCorrupt": "Файл резервной копии повреждён. Ваши данные не изменились.",
+  "workoutManualAdd": "Добавить вручную",
+  "workoutManualTitle": "Добавить активность",
+  "workoutManualType": "Активность",
+  "workoutManualStart": "Начало",
+  "workoutManualDuration": "Длительность",
+  "workoutManualMinutes": "мин",
+  "workoutManualDistance": "Расстояние (необязательно)",
+  "workoutManualNote": "Заметка (необязательно)",
+  "workoutManualMark": "Добавлено вручную",
+  "workoutManualSaved": "Активность сохранена",
+  "workoutManualSaveFailed": "Не удалось сохранить активность. Попробуйте ещё раз.",
+  "workoutManualErrorTooShort": "Длительность должна быть не меньше 1 минуты.",
+  "workoutManualErrorTooLong": "Длительность может быть не больше 24 часов.",
+  "workoutManualErrorFuture": "Активность не может закончиться позже текущего момента.",
+  "workoutManualErrorOverlaps": "Она пересекается с уже сохранённой тренировкой.",
+  "workoutManualErrorDistance": "Расстояние должно быть больше 0 и не больше {max}.",
+  "workoutManualErrorNote": "Заметка может содержать не больше {count} символов."
 }

@@ -4914,6 +4914,25 @@ class $WorkoutsTable extends Workouts
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(workoutSourceRecorded),
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4930,6 +4949,8 @@ class $WorkoutsTable extends Workouts
     maxHeartRate,
     effortRating,
     checkpointUtcMs,
+    source,
+    note,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5059,6 +5080,18 @@ class $WorkoutsTable extends Workouts
         ),
       );
     }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
     return context;
   }
 
@@ -5124,6 +5157,14 @@ class $WorkoutsTable extends Workouts
         DriftSqlType.int,
         data['${effectivePrefix}checkpoint_utc_ms'],
       ),
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
     );
   }
 
@@ -5148,6 +5189,8 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
   final int? maxHeartRate;
   final int? effortRating;
   final int? checkpointUtcMs;
+  final String source;
+  final String? note;
   const WorkoutRow({
     required this.id,
     required this.clientId,
@@ -5163,6 +5206,8 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
     this.maxHeartRate,
     this.effortRating,
     this.checkpointUtcMs,
+    required this.source,
+    this.note,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5198,6 +5243,10 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
     }
     if (!nullToAbsent || checkpointUtcMs != null) {
       map['checkpoint_utc_ms'] = Variable<int>(checkpointUtcMs);
+    }
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
     }
     return map;
   }
@@ -5236,6 +5285,8 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
       checkpointUtcMs: checkpointUtcMs == null && nullToAbsent
           ? const Value.absent()
           : Value(checkpointUtcMs),
+      source: Value(source),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
     );
   }
 
@@ -5261,6 +5312,8 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
       maxHeartRate: serializer.fromJson<int?>(json['maxHeartRate']),
       effortRating: serializer.fromJson<int?>(json['effortRating']),
       checkpointUtcMs: serializer.fromJson<int?>(json['checkpointUtcMs']),
+      source: serializer.fromJson<String>(json['source']),
+      note: serializer.fromJson<String?>(json['note']),
     );
   }
   @override
@@ -5281,6 +5334,8 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
       'maxHeartRate': serializer.toJson<int?>(maxHeartRate),
       'effortRating': serializer.toJson<int?>(effortRating),
       'checkpointUtcMs': serializer.toJson<int?>(checkpointUtcMs),
+      'source': serializer.toJson<String>(source),
+      'note': serializer.toJson<String?>(note),
     };
   }
 
@@ -5299,6 +5354,8 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
     Value<int?> maxHeartRate = const Value.absent(),
     Value<int?> effortRating = const Value.absent(),
     Value<int?> checkpointUtcMs = const Value.absent(),
+    String? source,
+    Value<String?> note = const Value.absent(),
   }) => WorkoutRow(
     id: id ?? this.id,
     clientId: clientId ?? this.clientId,
@@ -5322,6 +5379,8 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
     checkpointUtcMs: checkpointUtcMs.present
         ? checkpointUtcMs.value
         : this.checkpointUtcMs,
+    source: source ?? this.source,
+    note: note.present ? note.value : this.note,
   );
   WorkoutRow copyWithCompanion(WorkoutsCompanion data) {
     return WorkoutRow(
@@ -5357,6 +5416,8 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
       checkpointUtcMs: data.checkpointUtcMs.present
           ? data.checkpointUtcMs.value
           : this.checkpointUtcMs,
+      source: data.source.present ? data.source.value : this.source,
+      note: data.note.present ? data.note.value : this.note,
     );
   }
 
@@ -5376,7 +5437,9 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
           ..write('averageHeartRate: $averageHeartRate, ')
           ..write('maxHeartRate: $maxHeartRate, ')
           ..write('effortRating: $effortRating, ')
-          ..write('checkpointUtcMs: $checkpointUtcMs')
+          ..write('checkpointUtcMs: $checkpointUtcMs, ')
+          ..write('source: $source, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }
@@ -5397,6 +5460,8 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
     maxHeartRate,
     effortRating,
     checkpointUtcMs,
+    source,
+    note,
   );
   @override
   bool operator ==(Object other) =>
@@ -5415,7 +5480,9 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
           other.averageHeartRate == this.averageHeartRate &&
           other.maxHeartRate == this.maxHeartRate &&
           other.effortRating == this.effortRating &&
-          other.checkpointUtcMs == this.checkpointUtcMs);
+          other.checkpointUtcMs == this.checkpointUtcMs &&
+          other.source == this.source &&
+          other.note == this.note);
 }
 
 class WorkoutsCompanion extends UpdateCompanion<WorkoutRow> {
@@ -5433,6 +5500,8 @@ class WorkoutsCompanion extends UpdateCompanion<WorkoutRow> {
   final Value<int?> maxHeartRate;
   final Value<int?> effortRating;
   final Value<int?> checkpointUtcMs;
+  final Value<String> source;
+  final Value<String?> note;
   const WorkoutsCompanion({
     this.id = const Value.absent(),
     this.clientId = const Value.absent(),
@@ -5448,6 +5517,8 @@ class WorkoutsCompanion extends UpdateCompanion<WorkoutRow> {
     this.maxHeartRate = const Value.absent(),
     this.effortRating = const Value.absent(),
     this.checkpointUtcMs = const Value.absent(),
+    this.source = const Value.absent(),
+    this.note = const Value.absent(),
   });
   WorkoutsCompanion.insert({
     this.id = const Value.absent(),
@@ -5464,6 +5535,8 @@ class WorkoutsCompanion extends UpdateCompanion<WorkoutRow> {
     this.maxHeartRate = const Value.absent(),
     this.effortRating = const Value.absent(),
     this.checkpointUtcMs = const Value.absent(),
+    this.source = const Value.absent(),
+    this.note = const Value.absent(),
   }) : clientId = Value(clientId),
        activityType = Value(activityType),
        startUtcMs = Value(startUtcMs),
@@ -5483,6 +5556,8 @@ class WorkoutsCompanion extends UpdateCompanion<WorkoutRow> {
     Expression<int>? maxHeartRate,
     Expression<int>? effortRating,
     Expression<int>? checkpointUtcMs,
+    Expression<String>? source,
+    Expression<String>? note,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5499,6 +5574,8 @@ class WorkoutsCompanion extends UpdateCompanion<WorkoutRow> {
       if (maxHeartRate != null) 'max_heart_rate': maxHeartRate,
       if (effortRating != null) 'effort_rating': effortRating,
       if (checkpointUtcMs != null) 'checkpoint_utc_ms': checkpointUtcMs,
+      if (source != null) 'source': source,
+      if (note != null) 'note': note,
     });
   }
 
@@ -5517,6 +5594,8 @@ class WorkoutsCompanion extends UpdateCompanion<WorkoutRow> {
     Value<int?>? maxHeartRate,
     Value<int?>? effortRating,
     Value<int?>? checkpointUtcMs,
+    Value<String>? source,
+    Value<String?>? note,
   }) {
     return WorkoutsCompanion(
       id: id ?? this.id,
@@ -5533,6 +5612,8 @@ class WorkoutsCompanion extends UpdateCompanion<WorkoutRow> {
       maxHeartRate: maxHeartRate ?? this.maxHeartRate,
       effortRating: effortRating ?? this.effortRating,
       checkpointUtcMs: checkpointUtcMs ?? this.checkpointUtcMs,
+      source: source ?? this.source,
+      note: note ?? this.note,
     );
   }
 
@@ -5581,6 +5662,12 @@ class WorkoutsCompanion extends UpdateCompanion<WorkoutRow> {
     if (checkpointUtcMs.present) {
       map['checkpoint_utc_ms'] = Variable<int>(checkpointUtcMs.value);
     }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
     return map;
   }
 
@@ -5600,7 +5687,9 @@ class WorkoutsCompanion extends UpdateCompanion<WorkoutRow> {
           ..write('averageHeartRate: $averageHeartRate, ')
           ..write('maxHeartRate: $maxHeartRate, ')
           ..write('effortRating: $effortRating, ')
-          ..write('checkpointUtcMs: $checkpointUtcMs')
+          ..write('checkpointUtcMs: $checkpointUtcMs, ')
+          ..write('source: $source, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }

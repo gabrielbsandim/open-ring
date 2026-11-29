@@ -47,7 +47,7 @@ void main() {
   }
 
   test('criterion 4: an older schema restores and migrates on open', () async {
-    final older = appVersion - 1;
+    const older = 20;
     final bytes = await v20DatabaseBytes(scratch, 'v20.db', rings: ['OLD']);
     final zip = await zipOf('older', bytes, schemaVersion: older);
     await seedDocuments(documents, ring: 'KEEP');

@@ -136,6 +136,7 @@ final class HealthPluginGateway implements HealthGateway, HealthReadGateway {
     required DateTime end,
     int? kilocalories,
     int? meters,
+    bool manualEntry = false,
   }) async {
     final id = await _health.writeWorkoutDataUUID(
       activityType: type,
@@ -143,19 +144,26 @@ final class HealthPluginGateway implements HealthGateway, HealthReadGateway {
       end: end,
       totalEnergyBurned: kilocalories,
       totalDistance: meters,
-      recordingMethod: _workoutRecordingMethod(_platformOverride ?? _platform),
+      recordingMethod: _workoutRecordingMethod(
+        _platformOverride ?? _platform,
+        manualEntry: manualEntry,
+      ),
     );
     if (id == null || id.isEmpty || id == 'null') return null;
     return id;
   }
 
-  // health 13.3.2 sends manual as Health Connect's ACTIVELY_RECORDED (its
-  // constant table is inverted), and HealthKit only takes manual or automatic.
-  static RecordingMethod _workoutRecordingMethod(HealthPlatform platform) =>
-      switch (platform) {
-        HealthPlatform.healthConnect => RecordingMethod.manual,
-        HealthPlatform.healthKit => RecordingMethod.automatic,
-      };
+  // health 13.3.2 inverts Health Connect's table: manual sends ACTIVELY_RECORDED
+  // and active sends MANUAL_ENTRY. HealthKit only takes manual or automatic.
+  static RecordingMethod _workoutRecordingMethod(
+    HealthPlatform platform, {
+    required bool manualEntry,
+  }) => switch ((platform, manualEntry)) {
+    (HealthPlatform.healthConnect, false) => RecordingMethod.manual,
+    (HealthPlatform.healthConnect, true) => RecordingMethod.active,
+    (HealthPlatform.healthKit, false) => RecordingMethod.automatic,
+    (HealthPlatform.healthKit, true) => RecordingMethod.manual,
+  };
 
   @override
   Future<bool> writeRoute(

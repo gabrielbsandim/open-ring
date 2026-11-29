@@ -34,6 +34,7 @@ abstract interface class HealthGateway {
     required DateTime end,
     int? kilocalories,
     int? meters,
+    bool manualEntry = false,
   });
 
   Future<bool> writeRoute(String workoutId, List<WorkoutRouteLocation> route);
@@ -231,6 +232,7 @@ final class PluginHealthWriter implements HealthWriter {
       end: entry.end,
       kilocalories: _kit ? entry.activeKilocalories?.round() : null,
       meters: entry.distanceMeters?.round(),
+      manualEntry: entry.manualEntry,
     );
     if (workoutId == null) {
       throw HealthWriteException('workout ${entry.id} was not written');

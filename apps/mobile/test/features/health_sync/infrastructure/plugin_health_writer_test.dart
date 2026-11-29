@@ -60,6 +60,7 @@ final class FakeGateway implements HealthGateway {
     required DateTime end,
     int? kilocalories,
     int? meters,
+    bool manualEntry = false,
   }) async {
     calls.add('workout ${type.name} $kilocalories $meters');
     return 'uuid-1';

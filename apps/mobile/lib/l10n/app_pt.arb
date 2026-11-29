@@ -3344,5 +3344,22 @@
   "backupRestoreFailed": "Não foi possível restaurar o backup. Seus dados não foram alterados.",
   "backupProblemNotBackup": "Este arquivo não é um backup do OpenRing. Seus dados não foram alterados.",
   "backupProblemNewer": "Este backup vem de uma versão mais nova do OpenRing. Atualize o app e tente de novo.",
-  "backupProblemCorrupt": "Este arquivo de backup está danificado. Seus dados não foram alterados."
+  "backupProblemCorrupt": "Este arquivo de backup está danificado. Seus dados não foram alterados.",
+  "workoutManualAdd": "Adicionar manualmente",
+  "workoutManualTitle": "Adicionar atividade",
+  "workoutManualType": "Atividade",
+  "workoutManualStart": "Início",
+  "workoutManualDuration": "Duração",
+  "workoutManualMinutes": "min",
+  "workoutManualDistance": "Distância (opcional)",
+  "workoutManualNote": "Nota (opcional)",
+  "workoutManualMark": "Adicionada à mão",
+  "workoutManualSaved": "Atividade salva",
+  "workoutManualSaveFailed": "Não foi possível salvar a atividade. Tente de novo.",
+  "workoutManualErrorTooShort": "A duração precisa ser de pelo menos 1 minuto.",
+  "workoutManualErrorTooLong": "A duração pode ser de no máximo 24 horas.",
+  "workoutManualErrorFuture": "A atividade não pode terminar depois de agora.",
+  "workoutManualErrorOverlaps": "Ela se sobrepõe a um treino já salvo.",
+  "workoutManualErrorDistance": "A distância precisa ser maior que 0 e no máximo {max}.",
+  "workoutManualErrorNote": "A nota pode ter no máximo {count} caracteres."
 }

@@ -12,6 +12,7 @@ import 'package:open_ring/features/workout/application/workout_controller.dart';
 import 'package:open_ring/features/workout/application/workout_lock_providers.dart';
 import 'package:open_ring/features/workout/application/workout_state.dart';
 import 'package:open_ring/features/workout/domain/location_source.dart';
+import 'package:open_ring/features/workout/domain/manual_workout.dart';
 import 'package:open_ring/features/workout/domain/workout_notifier.dart';
 import 'package:open_ring/features/workout/domain/workout_session.dart';
 import 'package:open_ring/features/workout/domain/workout_store.dart';
@@ -88,6 +89,10 @@ final class _ThrowingEndedNotifier implements WorkoutNotifier {
 
 final class _ThrowingStore implements WorkoutStore {
   @override
+  Future<int> saveManual(ManualWorkoutDraft draft, {double? weightKg}) =>
+      throw UnimplementedError();
+
+  @override
   Future<int> save(FinishedWorkout workout, {required DateTime at}) =>
       Future.error(StateError('disk full'));
 
@@ -106,6 +111,10 @@ final class _ThrowingStore implements WorkoutStore {
 
 final class _DeferredStore implements WorkoutStore {
   final pending = <Completer<int>>[];
+
+  @override
+  Future<int> saveManual(ManualWorkoutDraft draft, {double? weightKg}) =>
+      throw UnimplementedError();
 
   @override
   Future<int> save(FinishedWorkout workout, {required DateTime at}) {

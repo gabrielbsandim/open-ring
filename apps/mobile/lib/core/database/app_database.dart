@@ -19,7 +19,7 @@ import 'package:ring_driver/ring_driver.dart';
 
 part 'app_database.g.dart';
 
-const appSchemaVersion = 21;
+const appSchemaVersion = 22;
 
 @DriftDatabase(
   tables: [
@@ -152,6 +152,10 @@ class AppDatabase extends _$AppDatabase {
       },
       from20To21: (migrator, schema) async {
         await migrator.createTable(schema.trajectoryProjections);
+      },
+      from21To22: (migrator, schema) async {
+        await migrator.addColumn(schema.workouts, schema.workouts.source);
+        await migrator.addColumn(schema.workouts, schema.workouts.note);
       },
     ),
     beforeOpen: (details) => customStatement('PRAGMA foreign_keys = ON'),

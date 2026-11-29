@@ -136,16 +136,10 @@ class _ManualWorkoutSheetState extends ConsumerState<ManualWorkoutSheet> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     setState(() => _saving = true);
-    final errors = await _validate(draft);
+    final problem = await _attempt(units, draft);
     if (!mounted) return;
-    if (errors.isNotEmpty) {
-      _fail(_message(units, errors.first));
-      return;
-    }
-    final saved = await _store(draft);
-    if (!mounted) return;
-    if (!saved) {
-      _fail(units.l10n.workoutManualSaveFailed);
+    if (problem != null) {
+      _fail(problem);
       return;
     }
     navigator.pop();
@@ -154,27 +148,26 @@ class _ManualWorkoutSheetState extends ConsumerState<ManualWorkoutSheet> {
     );
   }
 
-  Future<List<ManualWorkoutError>> _validate(ManualWorkoutDraft draft) async {
-    final existing = await ref
-        .read(workoutHistoryReaderProvider)
-        .intersecting(from: draft.start, to: draft.end);
-    return validateManualWorkout(
-      draft,
-      now: ref.read(clockProvider)(),
-      existing: [for (final w in existing) (start: w.start, end: w.end)],
-    );
-  }
-
-  Future<bool> _store(ManualWorkoutDraft draft) async {
-    final profile = await ref.read(userProfileStoreProvider).read();
+  // Any failed read or write must re-enable Save, so every throwable is caught.
+  Future<String?> _attempt(UnitFormat units, ManualWorkoutDraft draft) async {
     try {
+      final existing = await ref
+          .read(workoutHistoryReaderProvider)
+          .intersecting(from: draft.start, to: draft.end);
+      final errors = validateManualWorkout(
+        draft,
+        now: ref.read(clockProvider)(),
+        existing: [for (final w in existing) (start: w.start, end: w.end)],
+      );
+      if (errors.isNotEmpty) return _message(units, errors.first);
+      final profile = await ref.read(userProfileStoreProvider).read();
       await ref
           .read(workoutStoreProvider)
           .saveManual(draft, weightKg: profile?.weightKilograms);
       ref.invalidate(recentWorkoutsProvider);
-      return true;
-    } on Exception {
-      return false;
+      return null;
+    } on Object {
+      return units.l10n.workoutManualSaveFailed;
     }
   }
 

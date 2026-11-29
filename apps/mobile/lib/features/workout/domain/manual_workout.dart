@@ -49,7 +49,9 @@ List<ManualWorkoutError> validateManualWorkout(
     ),
     ManualWorkoutError.distanceRange:
         distance != null &&
-        (distance <= 0 || distance > manualWorkoutMaxDistanceMeters),
+        (distance.isNaN ||
+            distance <= 0 ||
+            distance > manualWorkoutMaxDistanceMeters),
     ManualWorkoutError.noteTooLong:
         (draft.note?.length ?? 0) > manualWorkoutMaxNoteLength,
   };

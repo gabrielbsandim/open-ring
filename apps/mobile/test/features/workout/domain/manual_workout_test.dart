@@ -98,6 +98,12 @@ void main() {
       ]);
     });
 
+    test('a distance that is not a number is distanceRange', () {
+      expect(validate(draft(distanceMeters: double.nan)), [
+        ManualWorkoutError.distanceRange,
+      ]);
+    });
+
     test('a negative distance is distanceRange', () {
       expect(validate(draft(distanceMeters: -1)), [
         ManualWorkoutError.distanceRange,

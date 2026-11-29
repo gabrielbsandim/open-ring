@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:open_ring/core/widgets/state_views.dart';
 import 'package:open_ring/features/settings/domain/unit_system.dart';
 import 'package:open_ring/features/workout/domain/manual_workout.dart';
 import 'package:open_ring/features/workout/domain/workout_history.dart';
@@ -16,9 +17,10 @@ final _now = DateTime(2026, 11, 28, 8);
 const _open = Key('open_manual_sheet');
 
 final class _Store implements WorkoutStore, WorkoutHistoryReader {
-  new({this.existing = const []});
+  new({this.existing = const [], this.failReads = false});
 
   final List<WorkoutListItem> existing;
+  final bool failReads;
   final saved = <(ManualWorkoutDraft, double?)>[];
 
   @override
@@ -34,7 +36,10 @@ final class _Store implements WorkoutStore, WorkoutHistoryReader {
   Future<List<WorkoutListItem>> intersecting({
     required DateTime from,
     required DateTime to,
-  }) async => existing;
+  }) async {
+    if (failReads) throw StateError('database is locked');
+    return existing;
+  }
 
   @override
   Future<SavedWorkout?> byId(int id) async => null;
@@ -268,6 +273,23 @@ void main() {
 
       expect(store.saved, isEmpty);
       expect(_errorText(tester), isNotEmpty);
+    });
+
+    testWidgets('a failed history read shows an error and keeps Save on', (
+      tester,
+    ) async {
+      final store = _Store(failReads: true);
+      await _pump(tester, store, c);
+
+      await _fill(tester, hour: 6, minute: 30);
+      await _tap(tester, ManualWorkoutKeys.save);
+
+      expect(store.saved, isEmpty);
+      expect(_errorText(tester), isNotEmpty);
+      final save = tester.widget<ActionButton>(
+        find.byKey(ManualWorkoutKeys.save),
+      );
+      expect(save.onPressed, isNotNull);
     });
 
     testWidgets('a zero duration is refused', (tester) async {

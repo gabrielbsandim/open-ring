@@ -101,6 +101,23 @@ void main() {
       expect(row.offsetMinutes, start.timeZoneOffset.inMinutes);
     });
 
+    // Catches an offset taken from now only where the runner's zone is not UTC.
+    test('a UTC start stores offset 0 whatever the local zone', () async {
+      final db = memoryDatabase();
+      final utcStart = DateTime.utc(2026, 11, 28, 9, 30);
+
+      await DriftWorkoutStore(db).saveManual(
+        ManualWorkoutDraft(
+          type: WorkoutType.running,
+          start: utcStart,
+          duration: const Duration(minutes: 45),
+        ),
+      );
+
+      final row = await db.select(db.workouts).getSingle();
+      expect(row.offsetMinutes, 0);
+    });
+
     test('a failed save leaves neither a row nor an outbox row', () async {
       final db = memoryDatabase();
       final store = DriftWorkoutStore(db);
@@ -110,6 +127,22 @@ void main() {
 
       expect(await rowCount(db, 'workouts'), 1);
       expect(await rowCount(db, 'health_outbox'), 1);
+    });
+
+    test('an outbox write that fails rolls the workout row back', () async {
+      final db = memoryDatabase();
+      await db.customStatement(
+        'CREATE TRIGGER refuse_outbox BEFORE INSERT ON health_outbox '
+        "BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+      );
+
+      await expectLater(
+        DriftWorkoutStore(db).saveManual(draft()),
+        throwsA(anything),
+      );
+
+      expect(await rowCount(db, 'workouts'), 0);
+      expect(await rowCount(db, 'health_outbox'), 0);
     });
 
     test('a recorded workout stays recorded with no note', () async {

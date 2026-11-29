@@ -9,6 +9,7 @@ import 'package:open_ring/core/widgets/text_scale.dart';
 import 'package:open_ring/features/settings/presentation/source_labels.dart';
 import 'package:open_ring/features/workout/application/workout_history_providers.dart';
 import 'package:open_ring/features/workout/domain/workout_history.dart';
+import 'package:open_ring/features/workout/presentation/manual_workout_sheet.dart';
 import 'package:open_ring/features/workout/presentation/workout_labels.dart';
 import 'package:open_ring/features/workout/presentation/workout_routes.dart';
 
@@ -17,7 +18,11 @@ abstract final class RecentWorkoutsKeys {
   static const empty = Key('recent_workouts_empty');
   static const error = Key('recent_workouts_error');
 
+  static const addManual = Key('recent_workouts_add_manual');
+
   static Key item(int id) => Key('recent_workout_$id');
+
+  static Key manual(int id) => Key('recent_workout_manual_$id');
 
   static Key importedItem(String recordId) =>
       Key('recent_workout_imported_$recordId');
@@ -69,6 +74,16 @@ class RecentWorkoutsCard extends ConsumerWidget {
               workout: workouts[i],
               divided: i < workouts.length - 1,
             ),
+          const SizedBox(height: 4),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: RecentWorkoutsKeys.addManual,
+              onPressed: () => showManualWorkoutSheet(context),
+              icon: const Icon(Icons.add_rounded),
+              label: Text(l10n.workoutManualAdd),
+            ),
+          ),
         ],
       ),
     );
@@ -123,6 +138,11 @@ class _WorkoutRow extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         title,
+        if (workout case WorkoutListItem(:final id, manual: true))
+          CaptionText(
+            key: RecentWorkoutsKeys.manual(id),
+            l10n.workoutManualMark,
+          ),
         CaptionText(details),
         if (context.prefersSingleColumn) ...[const SizedBox(height: 2), status],
       ],

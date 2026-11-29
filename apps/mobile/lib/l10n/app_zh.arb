@@ -3344,5 +3344,22 @@
   "backupRestoreFailed": "无法恢复备份。你的数据未被更改。",
   "backupProblemNotBackup": "此文件不是 OpenRing 备份。你的数据未被更改。",
   "backupProblemNewer": "此备份来自更新版本的 OpenRing。请更新应用后重试。",
-  "backupProblemCorrupt": "此备份文件已损坏。你的数据未被更改。"
+  "backupProblemCorrupt": "此备份文件已损坏。你的数据未被更改。",
+  "workoutManualAdd": "手动添加",
+  "workoutManualTitle": "添加活动",
+  "workoutManualType": "活动",
+  "workoutManualStart": "开始",
+  "workoutManualDuration": "时长",
+  "workoutManualMinutes": "分钟",
+  "workoutManualDistance": "距离（可选）",
+  "workoutManualNote": "备注（可选）",
+  "workoutManualMark": "手动添加",
+  "workoutManualSaved": "活动已保存",
+  "workoutManualSaveFailed": "无法保存活动，请重试。",
+  "workoutManualErrorTooShort": "时长至少为 1 分钟。",
+  "workoutManualErrorTooLong": "时长最多为 24 小时。",
+  "workoutManualErrorFuture": "活动的结束时间不能晚于现在。",
+  "workoutManualErrorOverlaps": "它与已保存的运动时间重叠。",
+  "workoutManualErrorDistance": "距离必须大于 0 且不超过 {max}。",
+  "workoutManualErrorNote": "备注最多 {count} 个字符。"
 }

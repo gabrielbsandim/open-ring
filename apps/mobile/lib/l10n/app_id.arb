@@ -3344,5 +3344,22 @@
   "backupRestoreFailed": "Cadangan tidak dapat dipulihkan. Data Anda tidak berubah.",
   "backupProblemNotBackup": "File ini bukan cadangan OpenRing. Data Anda tidak berubah.",
   "backupProblemNewer": "Cadangan ini berasal dari versi OpenRing yang lebih baru. Perbarui aplikasi lalu coba lagi.",
-  "backupProblemCorrupt": "File cadangan ini rusak. Data Anda tidak berubah."
+  "backupProblemCorrupt": "File cadangan ini rusak. Data Anda tidak berubah.",
+  "workoutManualAdd": "Tambah manual",
+  "workoutManualTitle": "Tambah aktivitas",
+  "workoutManualType": "Aktivitas",
+  "workoutManualStart": "Mulai",
+  "workoutManualDuration": "Durasi",
+  "workoutManualMinutes": "mnt",
+  "workoutManualDistance": "Jarak (opsional)",
+  "workoutManualNote": "Catatan (opsional)",
+  "workoutManualMark": "Ditambahkan manual",
+  "workoutManualSaved": "Aktivitas disimpan",
+  "workoutManualSaveFailed": "Aktivitas tidak dapat disimpan. Coba lagi.",
+  "workoutManualErrorTooShort": "Durasi minimal 1 menit.",
+  "workoutManualErrorTooLong": "Durasi maksimal 24 jam.",
+  "workoutManualErrorFuture": "Aktivitas tidak boleh berakhir setelah sekarang.",
+  "workoutManualErrorOverlaps": "Aktivitas ini tumpang tindih dengan latihan yang sudah disimpan.",
+  "workoutManualErrorDistance": "Jarak harus lebih dari 0 dan paling banyak {max}.",
+  "workoutManualErrorNote": "Catatan paling banyak {count} karakter."
 }

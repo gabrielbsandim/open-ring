@@ -3344,5 +3344,22 @@
   "backupRestoreFailed": "Die Sicherung konnte nicht wiederhergestellt werden. Deine Daten wurden nicht geändert.",
   "backupProblemNotBackup": "Diese Datei ist keine OpenRing-Sicherung. Deine Daten wurden nicht geändert.",
   "backupProblemNewer": "Diese Sicherung stammt aus einer neueren OpenRing-Version. Aktualisiere die App und versuche es erneut.",
-  "backupProblemCorrupt": "Diese Sicherungsdatei ist beschädigt. Deine Daten wurden nicht geändert."
+  "backupProblemCorrupt": "Diese Sicherungsdatei ist beschädigt. Deine Daten wurden nicht geändert.",
+  "workoutManualAdd": "Manuell hinzufügen",
+  "workoutManualTitle": "Aktivität hinzufügen",
+  "workoutManualType": "Aktivität",
+  "workoutManualStart": "Beginn",
+  "workoutManualDuration": "Dauer",
+  "workoutManualMinutes": "Min.",
+  "workoutManualDistance": "Distanz (optional)",
+  "workoutManualNote": "Notiz (optional)",
+  "workoutManualMark": "Manuell eingetragen",
+  "workoutManualSaved": "Aktivität gespeichert",
+  "workoutManualSaveFailed": "Die Aktivität konnte nicht gespeichert werden. Versuche es erneut.",
+  "workoutManualErrorTooShort": "Die Dauer muss mindestens 1 Minute betragen.",
+  "workoutManualErrorTooLong": "Die Dauer darf höchstens 24 Stunden betragen.",
+  "workoutManualErrorFuture": "Die Aktivität darf nicht nach jetzt enden.",
+  "workoutManualErrorOverlaps": "Sie überschneidet sich mit einem gespeicherten Training.",
+  "workoutManualErrorDistance": "Die Distanz muss über 0 und höchstens {max} sein.",
+  "workoutManualErrorNote": "Die Notiz darf höchstens {count} Zeichen haben."
 }

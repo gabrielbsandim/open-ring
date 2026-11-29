@@ -1,5 +1,8 @@
 import 'package:drift/drift.dart';
 
+const workoutSourceRecorded = 'recorded';
+const workoutSourceManual = 'manual';
+
 @DataClassName('WorkoutRow')
 class Workouts extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -16,6 +19,9 @@ class Workouts extends Table {
   IntColumn get maxHeartRate => integer().nullable()();
   IntColumn get effortRating => integer().nullable()();
   IntColumn get checkpointUtcMs => integer().nullable()();
+  TextColumn get source =>
+      text().withDefault(const Constant(workoutSourceRecorded))();
+  TextColumn get note => text().nullable()();
 }
 
 @DataClassName('WorkoutHrSampleRow')

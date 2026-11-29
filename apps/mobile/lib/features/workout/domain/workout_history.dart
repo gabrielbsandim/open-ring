@@ -34,6 +34,7 @@ final class WorkoutListItem extends WorkoutEntry {
     this.activeKilocalories,
     this.health = WorkoutHealthStatus.notQueued,
     this.rating,
+    this.manual = false,
   });
 
   final int id;
@@ -53,6 +54,7 @@ final class WorkoutListItem extends WorkoutEntry {
   final WorkoutHealthStatus health;
   @override
   final int? rating;
+  final bool manual;
 
   @override
   String get source => ringSource;

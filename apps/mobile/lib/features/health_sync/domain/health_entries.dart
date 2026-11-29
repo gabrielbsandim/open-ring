@@ -19,6 +19,7 @@ enum HealthEntryType {
 
 abstract final class HealthRecordId {
   static const phone = 'phone';
+  static const manual = 'manual';
 
   static String of(String device, HealthEntryType type, DateTime start) =>
       'openring:$device:${type.name}:${start.utcMs}';
@@ -206,6 +207,7 @@ final class WorkoutEntry extends HealthEntry {
     this.activeKilocalories,
     this.heartRateSeries = const [],
     this.route = const [],
+    this.manualEntry = false,
   });
 
   final String activityType;
@@ -213,6 +215,7 @@ final class WorkoutEntry extends HealthEntry {
   final double? activeKilocalories;
   final List<HeartRateSeriesEntry> heartRateSeries;
   final List<RoutePoint> route;
+  final bool manualEntry;
 
   List<HeartRateEntry> get heartRate => [
     for (final series in heartRateSeries) ...series.samples,
@@ -228,6 +231,7 @@ final class WorkoutEntry extends HealthEntry {
     activeKilocalories,
     heartRateSeries,
     route,
+    manualEntry,
   ];
 }
 

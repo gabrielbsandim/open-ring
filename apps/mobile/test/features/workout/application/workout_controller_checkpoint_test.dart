@@ -9,6 +9,7 @@ import 'package:open_ring/features/settings/application/user_profile_providers.d
 import 'package:open_ring/features/settings/domain/user_profile.dart';
 import 'package:open_ring/features/workout/application/workout_controller.dart';
 import 'package:open_ring/features/workout/application/workout_state.dart';
+import 'package:open_ring/features/workout/domain/manual_workout.dart';
 import 'package:open_ring/features/workout/domain/workout_notifier.dart';
 import 'package:open_ring/features/workout/domain/workout_session.dart';
 import 'package:open_ring/features/workout/domain/workout_store.dart';
@@ -64,6 +65,10 @@ final class _TrackedStore implements WorkoutStore {
     _pending.add(drop);
     return drop;
   }
+
+  @override
+  Future<int> saveManual(ManualWorkoutDraft draft, {double? weightKg}) =>
+      _inner.saveManual(draft, weightKg: weightKg);
 
   @override
   Future<int> save(FinishedWorkout workout, {required DateTime at}) {

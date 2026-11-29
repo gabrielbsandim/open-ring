@@ -36,7 +36,7 @@ flowchart TD
     end
 
     subgraph Storage ["Infrastructure: Persistence"]
-        LocalDb["Local SQLite Database (Drift v21)"]
+        LocalDb["Local SQLite Database (Drift v22)"]
         PrefsStore["SharedPreferences & Photo Store"]
         SecureStore["FlutterSecureStorage (Optional AI API Key)"]
     end
@@ -86,7 +86,7 @@ stateDiagram-v2
 
 1. **Scheduled & Foreground Sync**:
    * The phone connects to the paired COLMI R09 (`ColmiDriver` over `packages/ring_driver` and `packages/ring_protocol`, see [`protocols/realsil-colmi.md`](protocols/realsil-colmi.md)).
-   * Delta history (sleep segments, heart rate, HRV, SpO2, stress, and 15-minute activity buckets) is pulled since the stored `sync_cursors` row and committed atomically to SQLite (Drift v21).
+   * Delta history (sleep segments, heart rate, HRV, SpO2, stress, and 15-minute activity buckets) is pulled since the stored `sync_cursors` row and committed atomically to SQLite (Drift v22).
    * After commit, `ProcessHealthOutbox` processes pending Health Connect upserts (`health` + `packages/health_connect_writer`), and `WidgetPublisher` / `publishWidgetSnapshot` publishes the updated `WidgetSnapshot` v2 payload to the 5 Jetpack Glance widgets.
 2. **Phone-Led Workout Flow**:
    * The user starts a workout on the phone (`WorkoutController`); the ring streams live heart rate and outdoor workouts attach GPS route points (`geolocator`).
@@ -103,6 +103,6 @@ stateDiagram-v2
 * **BLE Engine**: `flutter_blue_plus` 2.x behind `BleTransport`.
 * **State Management**: Riverpod 3 (`flutter_riverpod`).
 * **Routing**: `go_router` with 11 ARB locales.
-* **Local Persistence**: SQLite via `drift` and `drift_flutter` (schema v21; see [`plan.md`](plan.md), Storage) plus `flutter_secure_storage` for the optional AI API key.
+* **Local Persistence**: SQLite via `drift` and `drift_flutter` (schema v22; see [`plan.md`](plan.md), Storage) plus `flutter_secure_storage` for the optional AI API key.
 * **Health Platforms**: Android Health Connect via `health` `13.3.2` and `packages/health_connect_writer` native Kotlin channels (`SleepSessionRecord`, hourly/workout `HeartRateRecord` series, opt-in `ExerciseSessionRecord` read); iOS HealthKit is deferred.
 * **Widgets & Charts**: `home_widget` + Jetpack Glance (`Today`, `This week`, `Readiness`, `Ring`, `Start workout`) + `WidgetComponentsChannel`; custom Flutter `CustomPainter` implementations for hypnograms and trend charts.

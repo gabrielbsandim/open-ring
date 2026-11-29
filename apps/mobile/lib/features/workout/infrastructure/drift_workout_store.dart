@@ -1,5 +1,6 @@
 import 'package:open_ring/core/database/app_database.dart';
 import 'package:open_ring/features/health_sync/infrastructure/health_outbox_dao.dart';
+import 'package:open_ring/features/workout/domain/manual_workout.dart';
 import 'package:open_ring/features/workout/domain/workout_session.dart';
 import 'package:open_ring/features/workout/domain/workout_store.dart';
 import 'package:open_ring/features/workout/infrastructure/workouts_dao.dart';
@@ -21,6 +22,21 @@ final class DriftWorkoutStore implements WorkoutStore {
           start: workout.start,
           end: workout.end,
           at: at,
+        );
+        return id;
+      });
+
+  @override
+  Future<int> saveManual(ManualWorkoutDraft draft, {double? weightKg}) =>
+      _db.transaction(() async {
+        final id = await _workouts.insertManual(
+          draft,
+          activeKilocalories: manualWorkoutEnergy(draft, weightKg: weightKg),
+        );
+        await _outbox.enqueueWorkout(
+          start: draft.start,
+          end: draft.end,
+          at: DateTime.now(),
         );
         return id;
       });

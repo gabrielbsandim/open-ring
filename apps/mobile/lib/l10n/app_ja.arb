@@ -3344,5 +3344,22 @@
   "backupRestoreFailed": "バックアップを復元できませんでした。データは変更されていません。",
   "backupProblemNotBackup": "このファイルは OpenRing のバックアップではありません。データは変更されていません。",
   "backupProblemNewer": "このバックアップは新しいバージョンの OpenRing で作成されています。アプリを更新してもう一度お試しください。",
-  "backupProblemCorrupt": "このバックアップファイルは破損しています。データは変更されていません。"
+  "backupProblemCorrupt": "このバックアップファイルは破損しています。データは変更されていません。",
+  "workoutManualAdd": "手動で追加",
+  "workoutManualTitle": "アクティビティを追加",
+  "workoutManualType": "アクティビティ",
+  "workoutManualStart": "開始",
+  "workoutManualDuration": "時間",
+  "workoutManualMinutes": "分",
+  "workoutManualDistance": "距離（任意）",
+  "workoutManualNote": "メモ（任意）",
+  "workoutManualMark": "手動で追加",
+  "workoutManualSaved": "アクティビティを保存しました",
+  "workoutManualSaveFailed": "アクティビティを保存できませんでした。もう一度お試しください。",
+  "workoutManualErrorTooShort": "時間は 1 分以上にしてください。",
+  "workoutManualErrorTooLong": "時間は最大 24 時間です。",
+  "workoutManualErrorFuture": "アクティビティの終了を現在より後にはできません。",
+  "workoutManualErrorOverlaps": "保存済みのワークアウトと時間が重なっています。",
+  "workoutManualErrorDistance": "距離は 0 より大きく {max} 以下にしてください。",
+  "workoutManualErrorNote": "メモは {count} 文字以内です。"
 }

@@ -19,6 +19,7 @@ import 'package:open_ring/features/workout/domain/live_heart_rate_source.dart';
 import 'package:open_ring/features/workout/domain/location_access.dart';
 import 'package:open_ring/features/workout/domain/location_fix.dart';
 import 'package:open_ring/features/workout/domain/location_source.dart';
+import 'package:open_ring/features/workout/domain/manual_workout.dart';
 import 'package:open_ring/features/workout/domain/workout_history.dart';
 import 'package:open_ring/features/workout/domain/workout_route.dart';
 import 'package:open_ring/features/workout/domain/workout_session.dart';
@@ -126,6 +127,10 @@ class FlakyWorkoutStore implements WorkoutStore {
   int failures;
 
   @override
+  Future<int> saveManual(ManualWorkoutDraft draft, {double? weightKg}) =>
+      _inner.saveManual(draft, weightKg: weightKg);
+
+  @override
   Future<int> save(FinishedWorkout workout, {required DateTime at}) {
     if (failures <= 0) return _inner.save(workout, at: at);
     failures--;
@@ -180,9 +185,16 @@ class FakeLocationAccess implements LocationAccess {
 
 class RecordingWorkoutStore implements WorkoutStore {
   final saved = <FinishedWorkout>[];
+  final manual = <ManualWorkoutDraft>[];
   final deleted = <int>[];
   final checkpoints = <DateTime>[];
   int drops = 0;
+
+  @override
+  Future<int> saveManual(ManualWorkoutDraft draft, {double? weightKg}) async {
+    manual.add(draft);
+    return saved.length + manual.length;
+  }
 
   @override
   Future<int> save(FinishedWorkout workout, {required DateTime at}) async {
@@ -232,6 +244,29 @@ class MemoryWorkoutHistory implements WorkoutStore, WorkoutHistoryReader {
           saved.workout.start.isBefore(to))
         saved,
   ];
+
+  @override
+  Future<int> saveManual(ManualWorkoutDraft draft, {double? weightKg}) async {
+    final id = _next++;
+    _saved[id] = SavedWorkout(
+      id: id,
+      workout: FinishedWorkout(
+        type: draft.type,
+        start: draft.start,
+        end: draft.end,
+        elapsed: draft.duration,
+        heartRate: const [],
+        route: WorkoutRoute(segments: const []),
+        pauses: const [],
+        distanceMeters: draft.distanceMeters,
+        activeKilocalories: manualWorkoutEnergy(draft, weightKg: weightKg),
+        manual: true,
+      ),
+      utcOffset: draft.start.timeZoneOffset,
+      health: WorkoutHealthStatus.pending,
+    );
+    return id;
+  }
 
   @override
   Future<int> save(FinishedWorkout workout, {required DateTime at}) async {
@@ -347,8 +382,11 @@ class WorkoutRig {
     this.profile = const UserProfile(birthYear: 1990, weightKilograms: 70),
     LocationAccessStatus access = LocationAccessStatus.granted,
     this.units = UnitSystem.metric,
+    DateTime? now,
+    this._history,
   }) : store = store ?? RecordingWorkoutStore(),
-       access = FakeLocationAccess(current: access);
+       access = FakeLocationAccess(current: access),
+       clock = FakeClock(now ?? workoutStart);
 
   final WorkoutStore store;
   final exporter = FakeRouteExporter();
@@ -356,7 +394,8 @@ class WorkoutRig {
   final UserProfile? profile;
   final UnitSystem units;
   final FakeLocationAccess access;
-  final clock = FakeClock(workoutStart);
+  final FakeClock clock;
+  final WorkoutHistoryReader? _history;
   final ticks = StreamController<void>.broadcast(sync: true);
   final heartRate = FakeHeartRateSource();
   final location = FakeLocationSource();
@@ -380,7 +419,7 @@ class WorkoutRig {
     unitSystemStoreProvider.overrideWithValue(InMemoryUnitSystemStore(units)),
   ];
 
-  WorkoutHistoryReader get history => switch (store) {
+  WorkoutHistoryReader get history => switch (_history ?? store) {
     final WorkoutHistoryReader reader => reader,
     _ => const EmptyWorkoutHistoryReader(),
   };

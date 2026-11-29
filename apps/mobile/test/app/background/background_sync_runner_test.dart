@@ -70,6 +70,7 @@ final class ConnectGateway implements HealthGateway {
     required DateTime end,
     int? kilocalories,
     int? meters,
+    bool manualEntry = false,
   }) async {
     workouts.add(type);
     return 'workout-1';

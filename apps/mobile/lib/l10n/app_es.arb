@@ -2385,7 +2385,7 @@
   "workoutHowPaused": "Pausado: el tiempo detenido y la distancia, con Reanudar y Terminar.",
   "workoutHowLock": "Pantalla de bloqueo: todo, salvo que FC en la pantalla de bloqueo esté desactivada; entonces sin FC y sin zona.",
   "workoutHowTime": "Tiempo: lo cuenta el teléfono desde el inicio, sin las pausas.",
-  "workoutHowHeartRate": "FC: viene del anillo. Si las lecturas se detienen 30 s con el entrenamiento en marcha y la conexión sigue abierta, aparece -- bpm, el título dice que el anillo está fuera de alcance y surge Reconectar.",
+  "workoutHowHeartRate": "FC: viene del anillo. Si las lecturas se detienen 30 s con el entrenamiento en marcha, aparece -- bpm, el título dice que el anillo está fuera de alcance y surge Reconectar.",
   "workoutHowGps": "Distancia y ritmo: el GPS del teléfono. El ritmo actual usa los últimos 30 s en movimiento. Si el GPS falla, Señal de GPS perdida ocupa su lugar.",
   "workoutHowCadence": "El tiempo avanza cada segundo, lo lleva el propio Android. FC, distancia y ritmo cambian como mucho cada 2 s con la pantalla encendida. Con la pantalla apagada esperan a que se encienda; una pausa, la pregunta de terminar o el anillo perdido no esperan.",
   "workoutHowEnd": "Terminar pausa y pregunta. Guardar guarda el entrenamiento; Continuar vuelve a como estaba. Descartar solo dentro de la app.",

@@ -348,7 +348,7 @@ class WorkoutController extends Notifier<WorkoutState> {
   void _checkHeartRate(WorkoutSession session) {
     final lastBeat = _lastBeat;
     if (!_current(session) || lastBeat == null) return;
-    if (_heartRate == null && !_ringUnreachable) return;
+    if (_heartRate == null && !_ringDropped) return;
     if (session.status != WorkoutStatus.running) return;
     if (state.heartRateStalled) return;
     if (_now().difference(lastBeat) < heartRateLostAfter) return;
@@ -356,10 +356,11 @@ class WorkoutController extends Notifier<WorkoutState> {
     _alertRingLost();
   }
 
-  // A link that drops is the same loss as a ring that goes silent; no ring or
-  // a busy one is not.
-  bool get _ringUnreachable =>
-      state.heartRateProblem == HeartRateProblem.unreachable;
+  // A link that drops is the same loss as a ring that goes silent; no ring, a
+  // busy one or one that never sent a heart rate is not.
+  bool get _ringDropped =>
+      state.heartRateProblem == HeartRateProblem.unreachable &&
+      state.snapshot?.averageHeartRate != null;
 
   // One alert per loss; it goes when the heart rate, a reconnect or a busy
   // ring ends the loss.
@@ -395,7 +396,7 @@ class WorkoutController extends Notifier<WorkoutState> {
         ? error.problem
         : HeartRateProblem.unreachable;
     state = state.next(heartRateProblem: problem);
-    if (!_ringUnreachable) {
+    if (problem != HeartRateProblem.unreachable) {
       state = state.next(heartRateStalled: false);
       _clearAlert();
     }

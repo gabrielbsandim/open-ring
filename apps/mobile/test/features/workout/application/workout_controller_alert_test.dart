@@ -429,8 +429,24 @@ void main() {
       );
     });
 
+    test('sends nothing for a ring that never connected', () async {
+      final c = container();
+      await started(c);
+      heartRate.fail(const HeartRateUnavailable(HeartRateProblem.unreachable));
+
+      await silent(90);
+
+      expect(notifier.alerts, isEmpty);
+      expect(notifier.shown.last.ringLost, isFalse);
+      expect(
+        c.read(workoutProvider).heartRateProblem,
+        HeartRateProblem.unreachable,
+      );
+    });
+
     test('alerts when its stream only ends', () async {
       await started(container());
+      await beat(140);
       heartRate.close();
       await pumpEventQueue();
 

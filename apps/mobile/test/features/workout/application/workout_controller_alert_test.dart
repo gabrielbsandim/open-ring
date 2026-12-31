@@ -394,14 +394,80 @@ void main() {
       expect(notifier.alertClears, 0);
     });
 
-    test('a heart rate stream that ends sends none', () async {
+    test('a ring that turns out busy sends none', () async {
       await started(container());
-      heartRate.close();
-      await pumpEventQueue();
+      await beat(140);
+      heartRate.fail(const HeartRateUnavailable(HeartRateProblem.busy));
 
       await silent(90);
 
       expect(notifier.alerts, isEmpty);
+      expect(notifier.shown.last.ringLost, isFalse);
+    });
+  });
+
+  group('a ring that disconnects mid workout', () {
+    test('alerts once, 30 s after its last beat', () async {
+      final c = container();
+      await started(c);
+      await beat(140);
+      await silent(20);
+      heartRate.fail(const HeartRateUnavailable(HeartRateProblem.unreachable));
+
+      await silent(9);
+      expect(notifier.alerts, isEmpty);
+
+      await silent(1);
+      expect(notifier.alerts, hasLength(1));
+
+      await silent(120);
+      expect(notifier.alerts, hasLength(1));
+      expect(notifier.shown.last.ringLost, isTrue);
+      expect(
+        c.read(workoutProvider).heartRateProblem,
+        HeartRateProblem.unreachable,
+      );
+    });
+
+    test('alerts when its stream only ends', () async {
+      await started(container());
+      heartRate.close();
+      await pumpEventQueue();
+
+      await silent(30);
+
+      expect(notifier.alerts, hasLength(1));
+    });
+
+    test('waits for the workout to run', () async {
+      final controller = await started(container());
+      await beat(140);
+      heartRate.fail(const HeartRateUnavailable(HeartRateProblem.unreachable));
+      controller.pause();
+      await silent(90);
+      expect(notifier.alerts, isEmpty);
+
+      controller.resume();
+      await silent(30);
+      expect(notifier.alerts, hasLength(1));
+    });
+
+    test('the alert reconnects the ring', () async {
+      final c = container();
+      await started(c);
+      await beat(140);
+      heartRate.fail(const HeartRateUnavailable(HeartRateProblem.unreachable));
+      await silent(30);
+
+      notifier.tap(WorkoutNoticeAction.reconnect);
+      await pumpEventQueue();
+      await beat(141);
+
+      final state = c.read(workoutProvider);
+      expect(state.heartRateProblem, isNull);
+      expect(state.heartRateStalled, isFalse);
+      expect(notifier.alertClears, 1);
+      expect(notifier.shown.last.ringLost, isFalse);
     });
   });
 
@@ -443,18 +509,32 @@ void main() {
       expect(notifier.alerts, isEmpty);
     });
 
-    test('a ring problem that replaces the stall clears the alert', () async {
+    test('a busy ring that replaces the stall clears the alert', () async {
+      final c = container();
+      await started(c);
+      await beat(140);
+      await silent(30);
+
+      heartRate.fail(const HeartRateUnavailable(HeartRateProblem.busy));
+      await pumpEventQueue();
+      await silent(5);
+
+      expect(c.read(workoutProvider).heartRateStalled, isFalse);
+      expect(notifier.alertClears, 1);
+      expect(notifier.alerts, hasLength(1));
+    });
+
+    test('a link that drops after the stall keeps the one alert', () async {
       final c = container();
       await started(c);
       await beat(140);
       await silent(30);
 
       heartRate.fail(const HeartRateUnavailable(HeartRateProblem.unreachable));
-      await pumpEventQueue();
-      await silent(5);
+      await silent(60);
 
-      expect(c.read(workoutProvider).heartRateStalled, isFalse);
-      expect(notifier.alertClears, 1);
+      expect(c.read(workoutProvider).heartRateStalled, isTrue);
+      expect(notifier.alertClears, 0);
       expect(notifier.alerts, hasLength(1));
     });
 
